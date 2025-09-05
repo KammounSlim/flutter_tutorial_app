@@ -1,23 +1,68 @@
+import 'package:first_app/data/classes/activity_class.dart';
 import 'package:flutter/material.dart';
 import 'package:first_app/views/widgets/hero_widget.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
 
-class CoursePage extends StatelessWidget {
+class CoursePage extends StatefulWidget {
   const CoursePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  State<CoursePage> createState() => _CoursePageState();
+}
 
+class _CoursePageState extends State<CoursePage> {
+  @override
+  void initState() {
+    getData();
+    super.initState();
+  }
+
+  Future getData() async {
+    var url = Uri.https('bored-api.appbrewery.com', '/random');
+    var response = await http.get(url);
+    if (response.statusCode == 200) {
+      // If the server did return a 200 OK response,
+      // then parse the JSON.
+      return Activity.fromJson(
+        jsonDecode(response.body) as Map<String, dynamic>,
+      );
+    } else {
+      // If the server did not return a 200 OK response,
+      // then throw an exception.
+      throw Exception('Failed to load activity');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget widget;
     return Scaffold(
       appBar: AppBar(),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.0),
-        child: SingleChildScrollView(
-          child: Column(
-            children: [
-              HeroWidget(title: 'Course Slim',),
-            ],
-          ),
-        ),
+      body: FutureBuilder(
+        future: getData(),
+        builder: (context, AsyncSnapshot snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            widget = Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasData) {
+            Activity activity = snapshot.data;
+            widget = Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20.0),
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    HeroWidget(title: activity.activity),
+                    Text(activity.activity,),
+                  ],
+                ),
+              ),
+            );
+          } else {
+            widget = Center(child: Text('Error'));
+          }
+          return widget;
+        },
       ),
     );
   }
