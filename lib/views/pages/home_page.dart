@@ -1,3 +1,4 @@
+import 'package:first_app/data/classes/route_names.dart';
 import 'package:first_app/data/constants.dart';
 import 'package:first_app/views/pages/course_page.dart';
 import 'package:first_app/views/pages/onboarding_page.dart';
@@ -23,7 +24,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: 10.0),
-            HeroWidget(title: 'Flutter Slim', nextPage: CoursePage(),),
+            HeroWidget(title: 'Flutter Slim', nextPage: RouteNames.course),
             SizedBox(height: 5.0),
             ...List.generate(
               list.length,

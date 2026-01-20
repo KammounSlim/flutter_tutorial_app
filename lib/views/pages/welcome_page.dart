@@ -1,6 +1,6 @@
-import 'package:first_app/views/pages/login_page.dart';
-import 'package:first_app/views/pages/onboarding_page.dart';
+import 'package:first_app/data/classes/route_names.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lottie/lottie.dart';
 
 class WelcomePage extends StatelessWidget {
@@ -31,14 +31,7 @@ class WelcomePage extends StatelessWidget {
                 SizedBox(height: 20.0),
                 FilledButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return OnboardingPage();
-                        },
-                      ),
-                    );
+                    context.goNamed(RouteNames.onboarding);
                   },
                   style: FilledButton.styleFrom(
                     minimumSize: Size(double.infinity, 40.0),
@@ -47,14 +40,7 @@ class WelcomePage extends StatelessWidget {
                 ),
                 TextButton(
                   onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) {
-                          return LoginPage(title: 'Login');
-                        },
-                      ),
-                    );
+                    context.goNamed(RouteNames.login, pathParameters: {'title': "Login"});
                   },
                   style: FilledButton.styleFrom(
                     minimumSize: Size(double.infinity, 40.0),

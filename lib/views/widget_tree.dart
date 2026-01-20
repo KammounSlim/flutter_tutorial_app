@@ -1,20 +1,20 @@
+import 'package:first_app/data/classes/route_names.dart';
 import 'package:first_app/data/constants.dart';
-import 'package:first_app/data/notifiers.dart';
-import 'package:first_app/views/pages/profile_page.dart';
-import 'package:first_app/views/pages/settings_page.dart';
-import 'package:flutter/material.dart';
+import 'package:first_app/data/riverpod_data.dart';
 import 'package:first_app/views/pages/home_page.dart';
+import 'package:first_app/views/pages/profile_page.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'widgets/navbar_widget.dart';
 
-List<Widget> pages = [HomePage(), ProfilePage()];
 
-class WidgetTree extends StatelessWidget {
+class WidgetTree extends ConsumerWidget {
   const WidgetTree({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
         title: Text('Slim First Flutter App'),
@@ -22,39 +22,30 @@ class WidgetTree extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () async {
-              isDarkModeNotifier.value = !isDarkModeNotifier.value;
+              ref.read(themeMode.notifier).changeBrightness();
               final SharedPreferences prefs = await SharedPreferences.getInstance();
-              await prefs.setBool(KConstants.themeModeKey, isDarkModeNotifier.value);
+              await prefs.setBool(KConstants.themeModeKey, ref.read(themeMode).isLightMode);
             },
-            icon: ValueListenableBuilder(
-              valueListenable: isDarkModeNotifier,
-              builder: (context, isDarkMode, child) {
-                return Icon(isDarkMode ? Icons.light_mode : Icons.dark_mode);
-              },
-            ),
+            icon: Icon(ref.watch(themeMode).isLightMode ? Icons.dark_mode : Icons.light_mode),
           ),
           IconButton(
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return SettingsPage(title: "Settings");
-                  },
-                ),
-              );
+                context.goNamed(RouteNames.settings);
             },
             icon: Icon(Icons.settings),
           ),
         ],
       ),
-      body: ValueListenableBuilder(
-        valueListenable: selectedPageNotifier,
-        builder: (context, selectedPage, child) {
-          return pages.elementAt(selectedPage);
-        },
+      body: IndexedStack(
+        index: WidgetTreePages.pages.indexOf(ref.watch(selectedPage).selectedPage),
+        children: [
+          HomePage(),
+          ProfilePage(),
+        ],
       ),
+      //body: context.goNamed(ref.watch(selectedPage).selectedPage),
       bottomNavigationBar: NavbarWidget(),
     );
   }
 }
+      

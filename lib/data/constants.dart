@@ -1,7 +1,12 @@
+import 'package:first_app/data/classes/route_names.dart';
 import 'package:flutter/material.dart';
 
 class KConstants {
   static const String themeModeKey = 'themeModeKey';
+}
+
+class WidgetTreePages {
+  static const List<String> pages = [RouteNames.home, RouteNames.profile];
 }
 
 class KValue {

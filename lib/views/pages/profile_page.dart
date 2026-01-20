@@ -1,12 +1,14 @@
-import 'package:first_app/data/notifiers.dart';
-import 'package:first_app/views/pages/welcome_page.dart';
+import 'package:first_app/data/classes/route_names.dart';
+import 'package:first_app/data/riverpod_data.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
-class ProfilePage extends StatelessWidget {
+class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: EdgeInsets.all(20.0),
       child: Column(
@@ -18,15 +20,8 @@ class ProfilePage extends StatelessWidget {
           ListTile(
             title: Text('Logout'),
             onTap: () {
-              selectedPageNotifier.value = 0;
-              Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (context) {
-                    return WelcomePage();
-                  },
-                ),
-              );
+              ref.read(selectedPage.notifier).updateSelectedPage(RouteNames.home);
+              context.goNamed(RouteNames.welcome);
             },
           ),
         ],
